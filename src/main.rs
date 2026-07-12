@@ -31,8 +31,8 @@ pub extern "C" fn _start() -> ! {
     x86_64::instructions::interrupts::enable();
     println!("[OK] Interrupts enabled");
     println!();
-    println!("Type anything. Press Ctrl-C to reboot.");
-    println!("> ");
+    println!("Type. 'exit' to halt. Backspace to delete.");
+    print!("> ");
 
     let mut input = [0u8; 256];
     let mut pos = 0;
@@ -42,16 +42,17 @@ pub extern "C" fn _start() -> ! {
         x86_64::instructions::hlt();
         x86_64::instructions::interrupts::disable();
 
-        if let Some(c) = keyboard::read_key() {
+        while let Some(c) = keyboard::read_key() {
             match c {
                 '\n' => {
                     println!();
+                    if input[..pos] == [b'e', b'x', b'i', b't'] {
+                        println!("Halting.");
+                        loop { x86_64::instructions::hlt(); }
+                    }
                     if pos > 0 {
-                        if input[..pos] == [b'e', b'x', b'i', b't'] {
-                            println!("Goodbye!");
-                            break;
-                        }
-                        println!("You typed: {}", core::str::from_utf8(&input[..pos]).unwrap_or("?"));
+                        let s = core::str::from_utf8(&input[..pos]).unwrap_or("?");
+                        println!("echo: {}", s);
                     }
                     pos = 0;
                     print!("> ");
@@ -59,7 +60,7 @@ pub extern "C" fn _start() -> ! {
                 '\x7f' => {
                     if pos > 0 {
                         pos -= 1;
-                        print!("\x7f");
+                        print!("\x08");
                     }
                 }
                 c if (pos < 255) => {
@@ -70,15 +71,6 @@ pub extern "C" fn _start() -> ! {
                 _ => {}
             }
         }
-
-        let ticks = *timer::TICKS.lock();
-        if ticks % 100 == 0 && ticks > 0 {
-            print!("\rTicks: {}  ", ticks);
-        }
-    }
-
-    loop {
-        x86_64::instructions::hlt();
     }
 }
 
