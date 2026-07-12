@@ -1,0 +1,15 @@
+[package]
+name = "cometos"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+bootloader = "0.9"
+spin = "0.9"
+x86_64 = "0.15"
+lazy_static = { version = "1.4", features = ["spin_no_std"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
