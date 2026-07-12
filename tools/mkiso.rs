@@ -50,7 +50,7 @@ fn main() {
     pvd[84..88].copy_from_slice(&b16(1));
     pvd[88..92].copy_from_slice(&b16(SZ as u16));
     pvd[92..100].copy_from_slice(&b32(28));
-    pvd[108..112].copy_from_slice(&pt_m_sec.to_be_bytes());
+    pvd[108..112].copy_from_slice(&(pt_m_sec as u32).to_be_bytes());
     let mut dir = [0u8; 34];
     dir[0] = 34;
     dir[2..10].copy_from_slice(&b32(rd_sec as u32));
@@ -83,9 +83,9 @@ fn main() {
     ws(19, &bc);
 
     // Path tables
-    let pt_l = { let mut x = vec![0u8;SZ]; x[0]=1; x[2..6].copy_from_slice(&(pt_l_sec as u32).to_le_bytes()); x[6]=1; x[8]=0; x[10]=0; x };
+    let pt_l = { let mut x = vec![0u8;SZ]; x[0]=1; x[2..6].copy_from_slice(&(pt_l_sec as u32).to_le_bytes()); x[6]=1; x[7]=0; x[8]=0; x[10]=0; x };
     ws(pt_l_sec, &pt_l);
-    let pt_m = { let mut x = vec![0u8;SZ]; x[0]=1; x[2..6].copy_from_slice(&(pt_l_sec as u32).to_be_bytes()); x[6]=1; x[8]=0; x[10]=0; x };
+    let pt_m = { let mut x = vec![0u8;SZ]; x[0]=1; x[2..6].copy_from_slice(&(pt_l_sec as u32).to_be_bytes()); x[6]=1; x[7]=0; x[8]=0; x[10]=0; x };
     ws(pt_m_sec, &pt_m);
 
     // Root directory
